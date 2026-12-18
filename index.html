@@ -190,17 +190,15 @@
 
     <div class="status" id="statusMsg"></div>
 
-    <!-- CHECK-IN EN BARBERÍA (SOLO CON ?checkin=STYLOBARBER) -->
-    <div class="card hidden" id="checkinBox">
-      <div class="client-name" style="font-size:1.05rem;">Sumar sello</div>
-      <div class="meta" style="margin-bottom:10px;">Busca tu nombre y escribe la clave de 2 números.</div>
+    <!-- SELECTOR DE CLIENTE (CARTÓN VACÍO HASTA ELEGIR NOMBRE) -->
+    <div class="card">
       <div class="row" style="margin-bottom:8px;">
-        <input id="nameFilter" placeholder="Buscar nombre..." />
+        <input id="nameFilter" placeholder="Buscar tu nombre..." />
       </div>
       <div class="row">
-        <select id="nameSelect"><option value="">Elige tu nombre</option></select>
-        <input id="codeInput" type="tel" maxlength="2" placeholder="Clave (ej. 52)" style="max-width:110px;" />
-        <button class="btn btn-wine" id="checkinBtn">Validar</button>
+        <select id="nameSelect">
+          <option value="">Selecciona tu nombre</option>
+        </select>
       </div>
     </div>
 
@@ -208,8 +206,7 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="meta">ID: <span id="clientId">---</span></div>
-          <div class="client-name" id="clientName">Cargando...</div>
+          <div class="client-name" id="clientName">Elige tu nombre</div>
         </div>
         <div class="badge" id="stampCounter">0 / 6</div>
       </div>
@@ -221,7 +218,12 @@
         <span id="lastVisitText">Última: ---</span>
       </div>
 
-      <div class="reward" id="rewardBox">Meta: 6 cortes para tu premio.</div>
+      <div class="reward" id="rewardBox">Selecciona tu nombre para ver tu tarjeta.</div>
+
+      <div class="row" style="margin-bottom:10px;">
+        <input id="codeInput" type="tel" maxlength="2" placeholder="Llave (2 números)" style="max-width:155px;" />
+        <button class="btn btn-wine" id="checkinBtn">Validar sello</button>
+      </div>
 
       <div class="row">
         <a class="btn btn-wine btn-sm" id="whatsappBtn" target="_blank" rel="noopener">Agendar</a>
@@ -260,9 +262,8 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbynEkzo9WTW-ERJshnNV1esYNMpC_FDJuFrBQjjNjY0lC15N8QyGbx_056dkcI1gohC/exec";
     const $ = (id) => document.getElementById(id);
-    const params = new URLSearchParams(location.search);
 
-    let currentClientId = params.get("id") || "SB-101";
+    let currentClientId = "";
     let currentConfig = { whatsapp: "", sellosMeta: 6, premioTexto: "" };
     let adminPin = "";
     let allClients = [];
@@ -279,13 +280,26 @@
     applyTheme(localStorage.getItem("stylobarber_theme") || "wine");
     $("themeBtn").onclick = () => applyTheme(document.body.classList.contains("cream") ? "wine" : "cream");
 
+    function drawEmptyCard(meta = 6) {
+      $("clientName").textContent = "Elige tu nombre";
+      $("stampCounter").textContent = `0 / ${meta}`;
+      $("remainingText").textContent = `Restantes: ${meta}`;
+      $("lastVisitText").textContent = "Última: ---";
+      $("rewardBox").className = "reward";
+      $("rewardBox").textContent = "Selecciona tu nombre para ver tu tarjeta.";
+
+      const grid = $("stampsGrid");
+      grid.style.gridTemplateColumns = `repeat(${meta === 6 ? 3 : 4}, 1fr)`;
+      grid.innerHTML = Array.from({ length: meta }, () => `<div class="stamp">✂️</div>`).join("");
+      $("whatsappBtn").href = `https://wa.me/${currentConfig.whatsapp || ""}`;
+    }
+
     function renderCard(c, config) {
       currentConfig = config || currentConfig;
       const meta = Number(currentConfig.sellosMeta || 6);
       const sellos = Number(c.sellos || 0);
       const ready = sellos >= meta;
 
-      $("clientId").textContent = c.id;
       $("clientName").textContent = c.nombre;
       $("stampCounter").textContent = `${sellos} / ${meta}`;
       $("remainingText").textContent = `Restantes: ${Math.max(0, meta - sellos)}`;
@@ -303,11 +317,37 @@
         ? `¡Premio listo! ${currentConfig.premioTexto || "Reclama tu beneficio"}`
         : `Te faltan ${Math.max(0, meta - sellos)} para: ${currentConfig.premioTexto || "tu premio"}.`;
 
-      const msg = encodeURIComponent(`Hola, soy ${c.nombre} (${c.id}), llevo ${sellos}/${meta} en StyloBarber.`);
+      const msg = encodeURIComponent(`Hola, soy ${c.nombre}, llevo ${sellos}/${meta} en StyloBarber.`);
       $("whatsappBtn").href = `https://wa.me/${currentConfig.whatsapp || ""}?text=${msg}`;
     }
 
+    function fillNameSelect(selectedId = "") {
+      const q = ($("nameFilter").value || "").toLowerCase().trim();
+      const filtered = publicNames.filter(n => n.nombre.toLowerCase().includes(q));
+      $("nameSelect").innerHTML =
+        `<option value="">Selecciona tu nombre</option>` +
+        filtered.map(n => `<option value="${esc(n.id)}">${esc(n.nombre)}</option>`).join("");
+      if (selectedId) $("nameSelect").value = selectedId;
+    }
+
+    async function loadNames() {
+      try {
+        const r = await fetch(`${API_URL}?action=names`);
+        const d = await r.json();
+        if (d.ok) {
+          currentConfig = d.config || currentConfig;
+          publicNames = d.clientes || [];
+          fillNameSelect(currentClientId);
+        }
+      } catch {}
+    }
+
     async function loadCard(id) {
+      if (!id) {
+        currentClientId = "";
+        drawEmptyCard(Number(currentConfig.sellosMeta || 6));
+        return;
+      }
       setStatus("Cargando...");
       try {
         const r = await fetch(`${API_URL}?action=card&id=${encodeURIComponent(id)}`);
@@ -321,34 +361,14 @@
       }
     }
 
-    function fillNameSelect() {
-      const q = ($("nameFilter").value || "").toLowerCase().trim();
-      const filtered = publicNames.filter(n => n.nombre.toLowerCase().includes(q));
-      $("nameSelect").innerHTML =
-        `<option value="">Elige tu nombre</option>` +
-        filtered.map(n => `<option value="${esc(n.id)}">${esc(n.nombre)}</option>`).join("");
-    }
-
-    async function initCheckinMode() {
-      if (params.get("checkin") !== "STYLOBARBER") return;
-      $("checkinBox").classList.remove("hidden");
-      try {
-        const r = await fetch(`${API_URL}?action=names`);
-        const d = await r.json();
-        if (d.ok) {
-          publicNames = d.clientes || [];
-          fillNameSelect();
-        }
-      } catch {}
-    }
-
-    $("nameFilter").oninput = fillNameSelect;
+    $("nameFilter").oninput = () => fillNameSelect(currentClientId);
+    $("nameSelect").onchange = (e) => loadCard(e.target.value);
 
     $("checkinBtn").onclick = async () => {
-      const id = $("nameSelect").value;
+      const id = $("nameSelect").value || currentClientId;
       const code = $("codeInput").value.trim();
-      if (!id) return setStatus("Elige tu nombre");
-      if (code.length !== 2) return setStatus("Escribe la clave de 2 números");
+      if (!id) return setStatus("Selecciona tu nombre");
+      if (code.length !== 2) return setStatus("Escribe la llave de 2 números");
       setStatus("Validando...");
       const r = await fetch(API_URL, {
         method: "POST",
@@ -360,6 +380,7 @@
       $("codeInput").value = "";
       currentClientId = d.cliente.id;
       renderCard(d.cliente, currentConfig);
+      if (adminPin) await fetchAdminList();
       setStatus(`Sello sumado (${d.cliente.ultimaVisita})`);
     };
 
@@ -371,6 +392,8 @@
       if (!d.ok) return setStatus(d.error || "PIN incorrecto"), false;
       currentConfig = d.config;
       allClients = d.clientes || [];
+      publicNames = allClients.map(c => ({ id: c.id, nombre: c.nombre }));
+      fillNameSelect(currentClientId);
       $("claveDinamica").textContent = d.claveDinamica || "--";
       $("modoClaveTxt").textContent = d.modoClave || "diaria";
       renderAdminClients();
@@ -410,7 +433,11 @@
     }
 
     $("searchInput").oninput = renderAdminClients;
-    window.viewClient = (id) => { currentClientId = id; loadCard(id); };
+    window.viewClient = (id) => {
+      currentClientId = id;
+      fillNameSelect(id);
+      loadCard(id);
+    };
 
     window.postAction = async (action, id) => {
       setStatus("Guardando...");
@@ -423,9 +450,10 @@
       if (!d.ok) return setStatus(d.error || "Error");
       await fetchAdminList();
       if (action === "deleteClient") {
-        if (id === currentClientId && allClients.length) {
-          currentClientId = allClients[0].id;
-          renderCard(allClients[0], currentConfig);
+        if (id === currentClientId) {
+          currentClientId = "";
+          fillNameSelect("");
+          drawEmptyCard(Number(currentConfig.sellosMeta || 6));
         }
         return setStatus("Borrado");
       }
@@ -452,14 +480,14 @@
       if (!d.ok) return setStatus(d.error || "Error");
       $("newName").value = "";
       $("newPhone").value = "";
-      await fetchAdminList();
       currentClientId = d.cliente.id;
+      await fetchAdminList();
       renderCard(d.cliente, currentConfig);
       setStatus(`Creado: ${d.cliente.id}`);
     };
 
-    loadCard(currentClientId);
-    initCheckinMode();
+    drawEmptyCard(6);
+    loadNames();
   </script>
 </body>
 </html>
