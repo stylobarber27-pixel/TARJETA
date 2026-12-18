@@ -13,6 +13,18 @@
       --border: rgba(155, 24, 52, 0.45);
       --text: #f5f2eb;
       --muted: #b8afa2;
+      --qr-bg: #ffffff;
+    }
+
+    body.cream {
+      --bg: #f6f1e7;
+      --panel: #fffdf8;
+      --wine: #6e1528;
+      --wine-bright: #941e37;
+      --border: rgba(110, 21, 40, 0.25);
+      --text: #1c1617;
+      --muted: #685b5e;
+      --qr-bg: #ffffff;
     }
 
     * { box-sizing: border-box; }
@@ -23,84 +35,83 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 50% -15%, rgba(155, 24, 52, 0.36), transparent 55%),
+        radial-gradient(circle at 50% -15%, rgba(155, 24, 52, 0.32), transparent 55%),
         var(--bg);
       padding: 20px 14px 48px;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
-    .app { max-width: 440px; margin: 0 auto; }
+    .app { max-width: 430px; margin: 0 auto; }
 
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      gap: 10px;
+      margin-bottom: 12px;
+      gap: 8px;
     }
 
     .brand-title {
       margin: 0;
       font-size: 1.45rem;
       font-weight: 800;
-      letter-spacing: 0.06em;
-      color: var(--text);
+      letter-spacing: 0.05em;
     }
+
+    .top-actions { display: flex; gap: 6px; }
 
     .btn {
       border: 1px solid var(--border);
-      background: #1a1014;
+      background: var(--panel);
       color: var(--text);
-      padding: 9px 13px;
-      border-radius: 12px;
+      padding: 8px 11px;
+      border-radius: 11px;
       font-weight: 700;
+      font-size: 0.85rem;
       cursor: pointer;
     }
 
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
     .btn-wine {
       background: linear-gradient(180deg, var(--wine-bright), var(--wine));
-      border: 1px solid rgba(255, 190, 202, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
     }
 
     .btn-danger {
-      background: #380912;
-      border: 1px solid #a1233b;
-      color: #ffd7df;
+      background: #420c16;
+      border: 1px solid #b52a45;
+      color: #ffdbe2;
     }
 
-    .card-3d {
-      perspective: 900px;
-      margin-bottom: 16px;
-    }
-
-    .card-inner {
+    .card {
       border-radius: 22px;
       padding: 20px;
-      background: linear-gradient(160deg, rgba(155, 24, 52, 0.25), #110b0d 50%, #090708);
+      background: var(--panel);
       border: 1px solid var(--border);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
-      transform-style: preserve-3d;
-      transition: transform 0.2s ease;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+      margin-bottom: 14px;
     }
 
     .card-header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
     }
 
-    .badge-3d {
+    .badge {
       padding: 5px 11px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 800;
-      background: linear-gradient(180deg, var(--wine-bright), var(--wine));
+      background: var(--wine);
       color: #fff;
     }
 
-    .client-name { font-size: 1.25rem; font-weight: 800; margin: 8px 0 2px; }
-    .client-meta { font-size: 0.84rem; color: var(--muted); }
+    .client-name { font-size: 1.25rem; font-weight: 800; margin: 4px 0 2px; }
+    .meta { font-size: 0.82rem; color: var(--muted); }
 
     .stamps-grid {
       display: grid;
@@ -110,52 +121,48 @@
     }
 
     .stamp {
-      height: 68px;
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      background: #171013;
-      border: 1px dashed rgba(155, 24, 52, 0.35);
-      color: rgba(245, 242, 235, 0.45);
+      height: 70px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      background: rgba(128, 128, 128, 0.08);
+      border: 1px dashed var(--border);
+      opacity: 0.35;
     }
 
     .stamp.active {
-      border: 1px solid rgba(255, 190, 202, 0.45);
-      background: radial-gradient(circle at 30% 25%, var(--wine-bright), var(--wine) 75%, #340710);
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(155, 24, 52, 0.35);
+      opacity: 1;
+      background: linear-gradient(160deg, var(--wine-bright), var(--wine));
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 14px rgba(110, 21, 40, 0.35);
     }
 
-    .stamp small { font-size: 0.68rem; opacity: 0.85; margin-top: 2px; }
-
-    .stats-line {
+    .stats {
       display: flex;
       justify-content: space-between;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 12px;
     }
 
-    .reward-box {
-      padding: 11px 13px;
+    .reward {
+      padding: 10px 12px;
       border-radius: 12px;
-      background: rgba(155, 24, 52, 0.14);
+      background: rgba(155, 24, 52, 0.12);
       border: 1px solid var(--border);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       margin-bottom: 12px;
     }
 
-    .reward-box.ready {
-      background: linear-gradient(90deg, rgba(155, 24, 52, 0.65), rgba(94, 15, 31, 0.85));
+    .reward.ready {
+      background: var(--wine);
       color: #fff;
       font-weight: 800;
     }
 
     .qr-box {
-      background: #fff;
+      background: var(--qr-bg);
       border-radius: 14px;
       padding: 10px;
       display: grid;
@@ -163,35 +170,17 @@
       margin-bottom: 12px;
     }
 
-    .qr-box img { width: 148px; height: 148px; display: block; }
+    .qr-box img { width: 144px; height: 144px; display: block; }
 
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px;
-      margin-bottom: 14px;
-    }
-
-    .panel h3 { margin: 0 0 10px; font-size: 0.98rem; color: var(--text); }
-
-    .anuncio-item {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border-left: 3px solid var(--wine-bright);
-      margin-bottom: 8px;
-    }
-
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     input {
       flex: 1;
-      min-width: 120px;
+      min-width: 110px;
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      background: #0c080a;
+      background: transparent;
       color: var(--text);
     }
 
@@ -200,15 +189,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      margin-bottom: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
     }
 
-    .status { font-size: 0.84rem; color: var(--muted); min-height: 18px; margin-bottom: 10px; }
+    .status { font-size: 0.83rem; color: var(--muted); min-height: 18px; margin-bottom: 8px; }
     .hidden { display: none; }
     a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
   </style>
@@ -217,203 +203,190 @@
   <div class="app">
     <div class="topbar">
       <h1 class="brand-title">StyloBarber</h1>
-      <button class="btn" id="toggleAdminBtn">Modo Barbero</button>
+      <div class="top-actions">
+        <button class="btn btn-sm" id="themeBtn">Crema</button>
+        <button class="btn btn-sm" id="toggleAdminBtn">Modo Barbero</button>
+      </div>
     </div>
 
     <div class="status" id="statusMsg"></div>
 
-    <!-- VISTA CLIENTE -->
-    <div class="card-3d" id="card3d">
-      <div class="card-inner" id="cardInner">
-        <div class="card-header">
-          <div>
-            <div class="client-meta">ID: <span id="clientId">---</span></div>
-            <div class="client-name" id="clientName">Cargando tarjeta...</div>
-            <div class="client-meta">Corte $4.70 • Cejas y depilación gratis</div>
-          </div>
-          <div class="badge-3d" id="stampCounter">0 / 6</div>
-        </div>
-
-        <div class="stamps-grid" id="stampsGrid"></div>
-
-        <div class="stats-line">
-          <span id="remainingText">Restantes: 6</span>
-          <span id="stampsText">Sellos: 0</span>
-        </div>
-
-        <div class="reward-box" id="rewardBox">Meta: 6 cortes de $4.70 para desbloquear tu premio.</div>
-
-        <div class="qr-box">
-          <img id="qrImg" alt="QR de tarjeta" />
-        </div>
-
-        <div class="row" style="margin-bottom:0;">
-          <a class="btn btn-wine" id="whatsappBtn" target="_blank" rel="noopener" style="flex:1;">Agendar por WhatsApp</a>
-          <button class="btn" id="copyLinkBtn">Copiar enlace</button>
-        </div>
+    <!-- CHECK-IN POR QR DE BARBERÍA -->
+    <div class="card hidden" id="checkinBox">
+      <div class="client-name" style="font-size:1.05rem;">Check-in StyloBarber</div>
+      <div class="meta" style="margin-bottom:10px;">1 sello por día (verifica fecha en Sheets).</div>
+      <div class="row">
+        <input id="checkinId" placeholder="ID cliente (ej. SB-101)" />
+        <button class="btn btn-wine" id="checkinBtn">Sumar sello</button>
       </div>
     </div>
 
-    <!-- ANUNCIOS DESDE GOOGLE SHEETS -->
-    <div class="panel">
-      <h3>Anuncios</h3>
-      <div id="anunciosList"></div>
+    <!-- TARJETA CLIENTE -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="meta">ID: <span id="clientId">---</span></div>
+          <div class="client-name" id="clientName">Cargando...</div>
+        </div>
+        <div class="badge" id="stampCounter">0 / 6</div>
+      </div>
+
+      <div class="stamps-grid" id="stampsGrid"></div>
+
+      <div class="stats">
+        <span id="remainingText">Restantes: 6</span>
+        <span id="lastVisitText">Última: ---</span>
+      </div>
+
+      <div class="reward" id="rewardBox">Meta: 6 cortes para tu premio.</div>
+
+      <div class="qr-box">
+        <img id="qrImg" alt="QR de check-in" />
+      </div>
+
+      <div class="row">
+        <a class="btn btn-wine btn-sm" id="whatsappBtn" target="_blank" rel="noopener">Agendar</a>
+        <button class="btn btn-sm" id="copyLinkBtn">Copiar enlace</button>
+      </div>
     </div>
 
-    <!-- PANEL BARBERO (PIN) -->
-    <div class="panel hidden" id="adminPanel">
-      <h3>Panel Barbero</h3>
+    <!-- PANEL BARBERO -->
+    <div class="card hidden" id="adminPanel">
       <div id="pinGate" class="row">
         <input type="password" id="pinInput" placeholder="PIN de barbero" />
         <button class="btn btn-wine" id="loginBtn">Entrar</button>
       </div>
 
       <div id="adminBody" class="hidden">
-        <div class="row">
-          <input type="text" id="newName" placeholder="Nombre del cliente" />
-          <input type="text" id="newPhone" placeholder="WhatsApp (ej. 58412...)" />
+        <div class="row" style="margin-bottom:10px;">
+          <input id="newName" placeholder="Nombre" />
+          <input id="newPhone" placeholder="WhatsApp" />
           <button class="btn btn-wine" id="createClientBtn">+ Cliente</button>
         </div>
-
-        <div class="row">
-          <input type="text" id="searchInput" placeholder="Buscar por nombre o ID..." />
+        <div class="row" style="margin-bottom:8px;">
+          <input id="searchInput" placeholder="Buscar cliente o ID..." />
         </div>
-
         <div id="clientsList"></div>
-
-        <h3 style="margin-top:14px;">Nuevo anuncio</h3>
-        <div class="row" style="margin-bottom:0;">
-          <input type="text" id="adTitle" placeholder="Título" />
-          <input type="text" id="adText" placeholder="Texto de la promoción" />
-          <button class="btn btn-wine" id="addAdBtn">Publicar</button>
-        </div>
       </div>
     </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbynEkzo9WTW-ERJshnNV1esYNMpC_FDJuFrBQjjNjY0lC15N8QyGbx_056dkcI1gohC/exec";
-
+    const $ = (id) => document.getElementById(id);
     const params = new URLSearchParams(location.search);
+
     let currentClientId = params.get("id") || "SB-101";
-    let currentConfig = { whatsapp: "", precioCorte: 4.7, sellosMeta: 6, premioTexto: "", anuncios: [] };
+    let currentConfig = { whatsapp: "", sellosMeta: 6, premioTexto: "" };
     let adminPin = "";
     let allClients = [];
 
-    const $ = (id) => document.getElementById(id);
-    const setStatus = (msg) => { $("statusMsg").textContent = msg; };
+    const setStatus = (t) => { $("statusMsg").textContent = t; };
+    const esc = (s) => String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
-    const card3d = $("card3d");
-    const cardInner = $("cardInner");
-    card3d.addEventListener("pointermove", (e) => {
-      const r = card3d.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      cardInner.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
-    });
-    card3d.addEventListener("pointerleave", () => {
-      cardInner.style.transform = "rotateY(0deg) rotateX(0deg)";
-    });
+    // Tema guardado en el dispositivo del cliente
+    function applyTheme(theme) {
+      const isCream = theme === "cream";
+      document.body.classList.toggle("cream", isCream);
+      $("themeBtn").textContent = isCream ? "Vinotinto" : "Crema";
+      localStorage.setItem("stylobarber_theme", isCream ? "cream" : "wine");
+    }
+    applyTheme(localStorage.getItem("stylobarber_theme") || "wine");
+    $("themeBtn").onclick = () => applyTheme(document.body.classList.contains("cream") ? "wine" : "cream");
 
-    function renderAnuncios(anuncios = []) {
-      const box = $("anunciosList");
-      if (!anuncios.length) {
-        box.innerHTML = `<div class="client-meta">Sin anuncios activos.</div>`;
-        return;
-      }
-      box.innerHTML = anuncios.map(a => `
-        <div class="anuncio-item">
-          <strong>${escapeHtml(a.titulo || "Aviso")}</strong>
-          <div class="client-meta">${escapeHtml(a.texto || "")}</div>
-        </div>
-      `).join("");
+    // Si se abre con ?checkin=STYLOBARBER (QR pegado en la barbería)
+    if (params.get("checkin") === "STYLOBARBER") {
+      $("checkinBox").classList.remove("hidden");
+      if (params.get("id")) $("checkinId").value = params.get("id");
     }
 
-    function renderCard(cliente, config) {
+    function renderCard(c, config) {
       currentConfig = config || currentConfig;
       const meta = Number(currentConfig.sellosMeta || 6);
-      const sellos = Number(cliente.sellos || 0);
+      const sellos = Number(c.sellos || 0);
       const ready = sellos >= meta;
 
-      $("clientId").textContent = cliente.id;
-      $("clientName").textContent = cliente.nombre;
+      $("clientId").textContent = c.id;
+      $("clientName").textContent = c.nombre;
       $("stampCounter").textContent = `${sellos} / ${meta}`;
       $("remainingText").textContent = `Restantes: ${Math.max(0, meta - sellos)}`;
-      $("stampsText").textContent = `Sellos: ${sellos}`;
+      $("lastVisitText").textContent = `Última: ${c.ultimaVisita || "---"}`;
 
       const grid = $("stampsGrid");
       grid.style.gridTemplateColumns = `repeat(${meta === 6 ? 3 : 4}, 1fr)`;
-      grid.innerHTML = Array.from({ length: meta }, (_, i) => {
-        const num = i + 1;
-        const active = num <= sellos;
-        return `<div class="stamp ${active ? "active" : ""}">#${num}<small>${active ? "VALIDADO" : "$4.70"}</small></div>`;
-      }).join("");
+      grid.innerHTML = Array.from({ length: meta }, (_, i) =>
+        `<div class="stamp ${i + 1 <= sellos ? "active" : ""}">✂️</div>`
+      ).join("");
 
-      const rewardBox = $("rewardBox");
-      rewardBox.className = `reward-box ${ready ? "ready" : ""}`;
-      rewardBox.textContent = ready
-        ? `¡PREMIO DESBLOQUEADO! ${currentConfig.premioTexto || "Reclama tu beneficio en StyloBarber"}`
-        : `Te faltan ${meta - sellos} corte(s) de $${Number(currentConfig.precioCorte || 4.7).toFixed(2)} para: ${currentConfig.premioTexto || "tu premio"}.`;
+      const reward = $("rewardBox");
+      reward.className = `reward ${ready ? "ready" : ""}`;
+      reward.textContent = ready
+        ? `¡Premio listo! ${currentConfig.premioTexto || "Reclama tu beneficio"}`
+        : `Te faltan ${Math.max(0, meta - sellos)} para: ${currentConfig.premioTexto || "tu premio"}.`;
 
-      const cardUrl = `${location.origin}${location.pathname}?id=${encodeURIComponent(cliente.id)}`;
-      $("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(cardUrl)}`;
+      // QR de check-in de la barbería
+      const checkinUrl = `${location.origin}${location.pathname}?checkin=STYLOBARBER`;
+      $("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(checkinUrl)}`;
 
-      const msg = encodeURIComponent(
-        `Hola, soy ${cliente.nombre} (${cliente.id}). Tengo ${sellos}/${meta} sellos en StyloBarber y quiero agendar.`
-      );
+      const msg = encodeURIComponent(`Hola, soy ${c.nombre} (${c.id}), llevo ${sellos}/${meta} en StyloBarber.`);
       $("whatsappBtn").href = `https://wa.me/${currentConfig.whatsapp || ""}?text=${msg}`;
-      renderAnuncios(currentConfig.anuncios || []);
     }
 
-    async function loadClientCard(id) {
-      setStatus("Sincronizando...");
+    async function loadCard(id) {
+      setStatus("Cargando...");
       try {
-        const res = await fetch(`${API_URL}?action=card&id=${encodeURIComponent(id)}`);
-        const data = await res.json();
-        if (!data.ok) return setStatus(data.error || "No se pudo cargar la tarjeta.");
-        currentClientId = data.cliente.id;
-        renderCard(data.cliente, data.config);
-        setStatus("Tarjeta actualizada.");
+        const r = await fetch(`${API_URL}?action=card&id=${encodeURIComponent(id)}`);
+        const d = await r.json();
+        if (!d.ok) return setStatus(d.error || "No encontrado");
+        currentClientId = d.cliente.id;
+        renderCard(d.cliente, d.config);
+        setStatus("");
       } catch {
-        setStatus("Error de conexión.");
+        setStatus("Error de conexión");
       }
     }
 
-    $("copyLinkBtn").addEventListener("click", async () => {
-      const url = `${location.origin}${location.pathname}?id=${encodeURIComponent(currentClientId)}`;
-      await navigator.clipboard.writeText(url);
-      setStatus("Enlace copiado.");
-    });
+    $("checkinBtn").onclick = async () => {
+      const id = $("checkinId").value.trim().toUpperCase();
+      if (!id) return;
+      setStatus("Validando fecha...");
+      const r = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "checkinStamp", id, token: "STYLOBARBER" })
+      });
+      const d = await r.json();
+      if (!d.ok) return setStatus(d.error || "No se pudo sumar");
+      currentClientId = d.cliente.id;
+      renderCard(d.cliente, currentConfig);
+      setStatus(`Sello sumado (${d.cliente.ultimaVisita})`);
+    };
 
-    $("toggleAdminBtn").addEventListener("click", () => {
-      $("adminPanel").classList.toggle("hidden");
-    });
+    $("copyLinkBtn").onclick = async () => {
+      await navigator.clipboard.writeText(`${location.origin}${location.pathname}?id=${encodeURIComponent(currentClientId)}`);
+      setStatus("Enlace copiado");
+    };
+
+    $("toggleAdminBtn").onclick = () => $("adminPanel").classList.toggle("hidden");
 
     async function fetchAdminList() {
-      const res = await fetch(`${API_URL}?action=list&pin=${encodeURIComponent(adminPin)}`);
-      const data = await res.json();
-      if (!data.ok) {
-        setStatus(data.error || "PIN incorrecto.");
-        return false;
-      }
-      currentConfig = data.config;
-      allClients = data.clientes || [];
-      renderAnuncios(currentConfig.anuncios || []);
+      const r = await fetch(`${API_URL}?action=list&pin=${encodeURIComponent(adminPin)}`);
+      const d = await r.json();
+      if (!d.ok) return setStatus(d.error || "PIN incorrecto"), false;
+      currentConfig = d.config;
+      allClients = d.clientes || [];
       renderAdminClients();
       return true;
     }
 
-    $("loginBtn").addEventListener("click", async () => {
+    $("loginBtn").onclick = async () => {
       adminPin = $("pinInput").value.trim();
       if (!adminPin) return;
-      setStatus("Verificando PIN...");
-      const ok = await fetchAdminList();
-      if (ok) {
+      if (await fetchAdminList()) {
         $("pinGate").classList.add("hidden");
         $("adminBody").classList.remove("hidden");
-        setStatus("Panel barbero activo.");
       }
-    });
+    };
 
     function renderAdminClients() {
       const q = ($("searchInput").value || "").toLowerCase().trim();
@@ -425,97 +398,70 @@
       $("clientsList").innerHTML = list.map(c => `
         <div class="client-row">
           <div>
-            <strong>${escapeHtml(c.nombre)}</strong> <span class="client-meta">(${c.id})</span>
-            <div class="client-meta">Sellos: ${c.sellos}/${meta} • Cortes: ${c.totalCortes}</div>
+            <strong>${esc(c.nombre)}</strong> <span class="meta">(${c.id})</span>
+            <div class="meta">${c.sellos}/${meta} • ${c.ultimaVisita || "---"}</div>
           </div>
-          <div class="row" style="margin:0;">
-            <button class="btn" onclick="viewClient('${c.id}')">Ver</button>
-            <button class="btn btn-wine" onclick="postAction('addStamp','${c.id}')">+1</button>
-            <button class="btn" onclick="postAction('redeem','${c.id}')">Canjear</button>
-            <button class="btn btn-danger" onclick="deleteClient('${c.id}','${escapeHtml(c.nombre)}')">Borrar</button>
+          <div class="row">
+            <button class="btn btn-sm" onclick="viewClient('${c.id}')">Ver</button>
+            <button class="btn btn-wine btn-sm" onclick="postAction('addStamp','${c.id}')">+1</button>
+            <button class="btn btn-sm" onclick="postAction('redeem','${c.id}')">Canjear</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}','${esc(c.nombre)}')">Borrar</button>
           </div>
         </div>
-      `).join("") || `<div class="client-meta">Sin clientes registrados.</div>`;
+      `).join("") || `<div class="meta">Sin clientes</div>`;
     }
 
-    $("searchInput").addEventListener("input", renderAdminClients);
+    $("searchInput").oninput = renderAdminClients;
 
-    window.viewClient = (id) => {
-      currentClientId = id;
-      loadClientCard(id);
-    };
+    window.viewClient = (id) => { currentClientId = id; loadCard(id); };
 
     window.postAction = async (action, id) => {
       setStatus("Guardando...");
-      const res = await fetch(API_URL, {
+      const r = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ action, pin: adminPin, id })
       });
-      const data = await res.json();
-      if (!data.ok) return setStatus(data.error || "Error al actualizar.");
+      const d = await r.json();
+      if (!d.ok) return setStatus(d.error || "Error");
       await fetchAdminList();
       if (action === "deleteClient") {
         if (id === currentClientId && allClients.length) {
           currentClientId = allClients[0].id;
           renderCard(allClients[0], currentConfig);
         }
-        setStatus("Cliente borrado.");
-        return;
+        return setStatus("Borrado");
       }
-      if (id === currentClientId && data.cliente) renderCard(data.cliente, currentConfig);
-      setStatus(action === "addStamp" ? "Sello sumado ($4.70)." : "Premio canjeado.");
+      if (id === currentClientId && d.cliente) renderCard(d.cliente, currentConfig);
+      setStatus("Listo");
     };
 
     window.deleteClient = async (id, nombre) => {
-      if (!confirm(`¿Borrar a ${nombre} (${id})?`)) return;
+      if (!confirm(`¿Borrar a ${nombre}?`)) return;
       await postAction("deleteClient", id);
     };
 
-    $("createClientBtn").addEventListener("click", async () => {
+    $("createClientBtn").onclick = async () => {
       const nombre = $("newName").value.trim();
       const telefono = $("newPhone").value.trim();
       if (!nombre) return;
-      setStatus("Registrando cliente...");
-      const res = await fetch(API_URL, {
+      setStatus("Creando...");
+      const r = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ action: "createClient", pin: adminPin, nombre, telefono })
       });
-      const data = await res.json();
-      if (!data.ok) return setStatus(data.error || "Error al crear.");
+      const d = await r.json();
+      if (!d.ok) return setStatus(d.error || "Error");
       $("newName").value = "";
       $("newPhone").value = "";
       await fetchAdminList();
-      currentClientId = data.cliente.id;
-      renderCard(data.cliente, currentConfig);
-      setStatus(`Cliente creado: ${data.cliente.id}`);
-    });
+      currentClientId = d.cliente.id;
+      renderCard(d.cliente, currentConfig);
+      setStatus(`Creado: ${d.cliente.id}`);
+    };
 
-    $("addAdBtn").addEventListener("click", async () => {
-      const titulo = $("adTitle").value.trim();
-      const texto = $("adText").value.trim();
-      if (!titulo || !texto) return;
-      const anuncios = [...(currentConfig.anuncios || []), { id: "ad-" + Date.now(), titulo, texto, activo: true }];
-      setStatus("Publicando anuncio...");
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "setAnuncios", pin: adminPin, anuncios })
-      });
-      const data = await res.json();
-      if (!data.ok) return setStatus(data.error || "Error al publicar.");
-      $("adTitle").value = "";
-      $("adText").value = "";
-      await fetchAdminList();
-      setStatus("Anuncio publicado.");
-    });
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-
-    loadClientCard(currentClientId);
+    loadCard(currentClientId);
   </script>
 </body>
 </html>
