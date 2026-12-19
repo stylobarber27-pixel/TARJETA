@@ -175,7 +175,6 @@
 
     .status { font-size: 0.83rem; color: var(--muted); min-height: 18px; margin-bottom: 8px; }
     .hidden { display: none; }
-    a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
   </style>
 </head>
 <body>
@@ -226,7 +225,7 @@
       </div>
 
       <div class="row">
-        <a class="btn btn-wine btn-sm" id="whatsappBtn" target="_blank" rel="noopener">Agendar</a>
+        <button class="btn btn-wine btn-sm" type="button" id="whatsappBtn">Agendar</button>
       </div>
     </div>
 
@@ -261,16 +260,39 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbynEkzo9WTW-ERJshnNV1esYNMpC_FDJuFrBQjjNjY0lC15N8QyGbx_056dkcI1gohC/exec";
+    const WHATSAPP_FALLBACK = "584245367825";
     const $ = (id) => document.getElementById(id);
 
     let currentClientId = "";
-    let currentConfig = { whatsapp: "", sellosMeta: 6, premioTexto: "" };
+    let currentClient = null;
+    let currentConfig = { whatsapp: WHATSAPP_FALLBACK, sellosMeta: 6, premioTexto: "" };
     let adminPin = "";
     let allClients = [];
     let publicNames = [];
 
     const setStatus = (t) => { $("statusMsg").textContent = t; };
     const esc = (s) => String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const cleanPhone = (p) => String(p || "").replace(/\D/g, "") || WHATSAPP_FALLBACK;
+
+    function buildWhatsAppUrl() {
+      const phone = cleanPhone(currentConfig.whatsapp);
+      const meta = Number(currentConfig.sellosMeta || 6);
+      let msg = "Hola Onam, quiero agendar un turno para mi corte en StyloBarber. ¿Qué horario tienes disponible?";
+
+      if (currentClient) {
+        const sellos = Number(currentClient.sellos || 0);
+        if (sellos >= meta) {
+          msg = `Hola Onam, soy ${currentClient.nombre}. Ya completé mis ${sellos}/${meta} sellos en StyloBarber para mi corte gratis y quiero agendar mi turno. ¿Cuándo te queda bien?`;
+        } else {
+          msg = `Hola Onam, soy ${currentClient.nombre}. Llevo ${sellos}/${meta} sellos en StyloBarber y quiero agendar un turno para mi corte. ¿Qué horario tienes disponible?`;
+        }
+      }
+      return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`;
+    }
+
+    $("whatsappBtn").onclick = () => {
+      window.location.href = buildWhatsAppUrl();
+    };
 
     function applyTheme(theme) {
       const isCream = theme === "cream";
@@ -281,6 +303,7 @@
     $("themeBtn").onclick = () => applyTheme(document.body.classList.contains("cream") ? "wine" : "cream");
 
     function drawEmptyCard(meta = 6) {
+      currentClient = null;
       $("clientName").textContent = "Elige tu nombre";
       $("stampCounter").textContent = `0 / ${meta}`;
       $("remainingText").textContent = `Restantes: ${meta}`;
@@ -291,18 +314,19 @@
       const grid = $("stampsGrid");
       grid.style.gridTemplateColumns = `repeat(${meta === 6 ? 3 : 4}, 1fr)`;
       grid.innerHTML = Array.from({ length: meta }, () => `<div class="stamp">✂️</div>`).join("");
-      $("whatsappBtn").href = `https://wa.me/${currentConfig.whatsapp || ""}`;
     }
 
     function renderCard(c, config) {
+      currentClient = c;
       currentConfig = config || currentConfig;
       const meta = Number(currentConfig.sellosMeta || 6);
       const sellos = Number(c.sellos || 0);
+      const faltan = Math.max(0, meta - sellos);
       const ready = sellos >= meta;
 
       $("clientName").textContent = c.nombre;
       $("stampCounter").textContent = `${sellos} / ${meta}`;
-      $("remainingText").textContent = `Restantes: ${Math.max(0, meta - sellos)}`;
+      $("remainingText").textContent = `Restantes: ${faltan}`;
       $("lastVisitText").textContent = `Última: ${c.ultimaVisita || "---"}`;
 
       const grid = $("stampsGrid");
@@ -314,11 +338,8 @@
       const reward = $("rewardBox");
       reward.className = `reward ${ready ? "ready" : ""}`;
       reward.textContent = ready
-        ? `¡Premio listo! ${currentConfig.premioTexto || "Reclama tu beneficio"}`
-        : `Te faltan ${Math.max(0, meta - sellos)} para: ${currentConfig.premioTexto || "tu premio"}.`;
-
-      const msg = encodeURIComponent(`Hola, soy ${c.nombre}, llevo ${sellos}/${meta} en StyloBarber.`);
-      $("whatsappBtn").href = `https://wa.me/${currentConfig.whatsapp || ""}?text=${msg}`;
+        ? "¡Premio listo! Tu corte es gratis."
+        : `Te faltan ${faltan} para tu corte gratis.`;
     }
 
     function fillNameSelect(selectedId = "") {
@@ -335,7 +356,7 @@
         const r = await fetch(`${API_URL}?action=names`);
         const d = await r.json();
         if (d.ok) {
-          currentConfig = d.config || currentConfig;
+          currentConfig = Object.assign({ whatsapp: WHATSAPP_FALLBACK }, d.config || {});
           publicNames = d.clientes || [];
           fillNameSelect(currentClientId);
         }
@@ -390,7 +411,7 @@
       const r = await fetch(`${API_URL}?action=list&pin=${encodeURIComponent(adminPin)}`);
       const d = await r.json();
       if (!d.ok) return setStatus(d.error || "PIN incorrecto"), false;
-      currentConfig = d.config;
+      currentConfig = Object.assign({ whatsapp: WHATSAPP_FALLBACK }, d.config || {});
       allClients = d.clientes || [];
       publicNames = allClients.map(c => ({ id: c.id, nombre: c.nombre }));
       fillNameSelect(currentClientId);
