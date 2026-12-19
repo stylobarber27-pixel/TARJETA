@@ -239,7 +239,7 @@
       <div id="adminBody" class="hidden">
         <div class="clave-box">
           <div>
-            <div class="meta">Clave dinámica (<span id="modoClaveTxt">diaria</span>)</div>
+            <div class="meta">Clave dinámica (<span id="modoClaveTxt">cada 1 hora</span>)</div>
             <div class="meta">Dásela al cliente en la barbería</div>
           </div>
           <div class="clave-num" id="claveDinamica">--</div>
@@ -273,6 +273,13 @@
     const setStatus = (t) => { $("statusMsg").textContent = t; };
     const esc = (s) => String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const cleanPhone = (p) => String(p || "").replace(/\D/g, "") || WHATSAPP_FALLBACK;
+
+    function formatModoClave(modo) {
+      const m = String(modo || "horaria").toLowerCase().trim();
+      if (m === "diaria") return "diaria";
+      if (m === "semanal") return "semanal";
+      return "cada 1 hora";
+    }
 
     function buildWhatsAppUrl() {
       const phone = cleanPhone(currentConfig.whatsapp);
@@ -416,7 +423,7 @@
       publicNames = allClients.map(c => ({ id: c.id, nombre: c.nombre }));
       fillNameSelect(currentClientId);
       $("claveDinamica").textContent = d.claveDinamica || "--";
-      $("modoClaveTxt").textContent = d.modoClave || "diaria";
+      $("modoClaveTxt").textContent = formatModoClave(d.modoClave);
       renderAdminClients();
       return true;
     }
